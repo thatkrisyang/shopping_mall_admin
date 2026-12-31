@@ -1,0 +1,87 @@
+# services:
+#   postgres:
+#     image: postgres:16
+#     container_name: zero-postgres
+#     restart: unless-stopped
+#     environment:
+#       POSTGRES_USER: root
+#       POSTGRES_PASSWORD: "123456"
+#       POSTGRES_DB: gozero
+#     ports:
+#       - "5432:5432"
+#     volumes:
+#       - postgres_data:/var/lib/postgresql/data
+#     healthcheck:
+#       test: ["CMD-SHELL", "pg_isready -U root -d gozero"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 10
+
+#   redis:
+#     image: redis:7
+#     container_name: zero-redis
+#     restart: unless-stopped
+#     command: redis-server --requirepass 123456
+#     ports:
+#       - "6379:6379"
+#     volumes:
+#       - redis_data:/data
+
+#   etcd:
+#     image: quay.io/coreos/etcd:v3.5.21
+#     container_name: zero-etcd
+#     restart: unless-stopped
+#     command:
+#       - /usr/local/bin/etcd
+#       - --name=zero-etcd
+#       - --data-dir=/etcd-data
+#       - --listen-client-urls=http://0.0.0.0:2379
+#       - --advertise-client-urls=http://127.0.0.1:2379
+#     ports:
+#       - "2379:2379"
+#     volumes:
+#       - etcd_data:/etcd-data
+
+#   rabbitmq:
+#     image: rabbitmq:3-management
+#     container_name: zero-rabbitmq
+#     restart: unless-stopped
+#     environment:
+#       RABBITMQ_DEFAULT_USER: root
+#       RABBITMQ_DEFAULT_PASS: "123456"
+#     ports:
+#       - "5672:5672"
+#       - "15672:15672"
+#     volumes:
+#       - rabbitmq_data:/var/lib/rabbitmq
+
+#   mongodb:
+#     image: mongo:7
+#     container_name: zero-mongodb
+#     restart: unless-stopped
+#     environment:
+#       MONGO_INITDB_ROOT_USERNAME: admin
+#       MONGO_INITDB_ROOT_PASSWORD: "123456"
+#     ports:
+#       - "27017:27017"
+#     volumes:
+#       - mongodb_data:/data/db
+  
+#   admin-api:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     depends_on:
+#       - sys-rpc
+#       - ums-rpc
+#       - pms-rpc
+#       - oms-rpc
+#       - sms-rpc
+#       - cms-rpc
+
+# volumes:
+#   postgres_data:
+#   redis_data:
+#   etcd_data:
+#   rabbitmq_data:
+#   mongodb_data:

@@ -42,7 +42,7 @@ func (l *QueryTimeOutOrderListLogic) QueryTimeOutOrderList(in *omsclient.QueryTi
 			FROM oms_order_main o
 					 LEFT JOIN oms_order_item ot ON o.id = ot.order_id
 			WHERE o.order_status = 0
-            AND o.create_time < date_add(NOW(), INTERVAL -? MINUTE)`
+            AND o.create_time < NOW() - (? * INTERVAL '1 minute')`
 	db := l.svcCtx.DB
 	err := db.Where(l.ctx).Raw(query, in.Minute).Find(&result).Error
 

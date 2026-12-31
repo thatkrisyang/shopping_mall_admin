@@ -3,6 +3,7 @@ package orderservicelogic
 import (
 	"context"
 	"fmt"
+
 	"github.com/bytedance/sonic"
 	"github.com/feihua/zero-admin/rpc/oms/gen/model"
 	"github.com/feihua/zero-admin/rpc/oms/gen/query"
@@ -84,7 +85,10 @@ func (l *AddOrderLogic) AddOrder(in *omsclient.AddOrderReq) (*omsclient.AddOrder
 		logc.Errorf(l.ctx, "添加订单商品失败,参数:%+v,异常:%s", orderItems, err.Error())
 		return nil, fmt.Errorf("添加订单商品失败")
 	}
+	// create order created event
+	publishOrderCreated(item, len(orderItems))
 
+	publishOrderCreated(item, len(orderItems))
 	_, err = query.OmsCartItem.WithContext(l.ctx).Where(q.ID.In(ids...)).Delete()
 
 	if err != nil {

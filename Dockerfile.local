@@ -1,0 +1,33 @@
+FROM golang:1.26-alpine AS builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+ENV CGO_ENABLED=0
+RUN set -e; mkdir -p /out/etc; \
+    for s in sys ums pms oms sms cms search; do \
+      go build -tags no_k8s -o /out/$s-rpc ./rpc/$s/$s.go; cp rpc/$s/etc/$s.yaml /out/etc/$s-rpc.yaml; \
+    done; \
+    for s in admin front; do \
+      go build -tags no_k8s -o /out/$s-api ./api/$s/$s.go; cp api/$s/etc/$s-api.yaml /out/etc/; \
+    done; \
+    for s in job consumer; do \
+      go build -tags no_k8s -o /out/$s ./$s/$s.go; cp $s/etc/$s-api.yaml /out/etc/$s.yaml; \
+    done; \
+    sed -i -E \
+      -e 's/(127\.0\.0\.1|localhost):2379/etcd:2379/g' \
+      -e 's/host=127\.0\.0\.1/host=postgres/' \
+      -e 's/127\.0\.0\.1:6379/redis:6379/' \
+      -e 's/@127\.0\.0\.1:27017/@mongodb:27017/' \
+      -e '/^Rabbitmq:/,/Port:/ s/Host: 127\.0\.0\.1/Host: rabbitmq/' \
+      -e 's#Host: http://elastic:.*#Host: http://elasticsearch:9200#' \
+      -e 's/1234567/123456/' \
+      -e 's/Mode: file/Mode: console/' \
+      /out/etc/*.yaml
+
+FROM alpine:3.22
+RUN apk add --no-cache ca-certificates tzdata
+WORKDIR /app
+COPY --from=builder /out ./
+COPY api/admin/static api/admin/static
+COPY api/front/static api/front/static
