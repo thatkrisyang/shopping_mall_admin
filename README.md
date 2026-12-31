@@ -114,3 +114,211 @@ android版本体验地址 [flutter-mall-app](https://www.pgyer.com/OoW2Zy)
 本项目采用 Apache License 2.0 许可证 - 查看 [LICENSE](LICENSE) 文件了解详情
 
 如果您觉得这个项目对您有帮助，请给我们一个 ⭐️，这将鼓励我们持续改进！
+
+
+
+----
+# 3. How to run project in local docker env
+```shell
+docker compose -f docker-compose.full.yml up -d
+```
+
+
+
+----
+# 4. setup git repositoty
+
+Since you cloned `zero-admin` from someone else's repository (`feihua/zero-admin`), checked out the `dev` branch, and now want to continue development as your own project, I recommend using the **Fork + Upstream model**, or a simpler independent-repository model.
+
+For your situation, I recommend the second one: **keep the original repository as&#x20;**`upstream`**, and use your own GitHub repository as&#x20;**`origin`**.**
+
+This is a standard Git workflow for developing your own version of an open-source project.
+
+## **1. Understand your current Git setup**
+
+Your current configuration:
+
+```plaintext
+Local project: zero-admin
+
+origin:
+https://github.com/feihua/zero-admin.git
+
+Local branches:
+dev     3c602909
+master  df5dc7b5
+```
+
+Your local `dev` branch contains your recent development:
+
+- Docker Compose setup
+- File manager service startup
+- Kafka and Flink integration
+- Order event implementation
+
+You want to publish this development to:
+
+`https://github.com/thatkrisyang/shopping_mall_admin`
+
+The desired configuration:
+
+Your GitHub repository
+
+**thatkrisyang/shopping_mall_admin**
+
+origin — your development destination
+
+git push / git pull
+
+**Your local MacBook**
+
+zero-admin / dev branch
+
+git fetch / git pull
+
+Original GitHub repository
+
+**feihua/zero-admin**
+
+upstream — original source code
+
+## **2. Configure two remote repositories**
+
+Go to your local project:
+
+```bash
+cd ~/workspace/zero-admin
+```
+
+**Step A: Rename the original&#x20;**`origin`**&#x20;to&#x20;**`upstream`**.**
+
+```bash
+git remote rename origin upstream
+```
+
+This preserves your connection to the original developer's repository.
+
+**Step B: Add your own GitHub repository as&#x20;**`origin`**.**
+
+```bash
+git remote add origin https://github.com/thatkrisyang/shopping_mall_admin.git
+```
+
+**Step C: Verify both remotes.**
+
+```bash
+git remote -v
+```
+
+Expected:
+
+```plaintext
+origin    https://github.com/thatkrisyang/shopping_mall_admin.git (fetch)
+origin    https://github.com/thatkrisyang/shopping_mall_admin.git (push)
+
+upstream  https://github.com/feihua/zero-admin.git (fetch)
+upstream  https://github.com/feihua/zero-admin.git (push)
+```
+
+## **3. Push your development to your own repository**
+
+First, check whether your GitHub repository already has a `dev` branch:
+
+```bash
+git ls-remote --heads origin
+```
+
+If there is no existing `dev` branch, push:
+
+```bash
+git push -u origin dev
+```
+
+This uploads your current development to:
+
+[shopping_mall_admin – dev branch](https://github.com/thatkrisyang/shopping_mall_admin/tree/dev?utm_source=chatgpt.com)
+
+Your local `dev` branch will now track `origin/dev`.
+
+## **4. Your future development workflow**
+
+This is the important part.
+
+**A. Develop your own features**
+
+```bash
+git add .
+git commit -m "Add Kafka event processing"
+git push
+```
+
+**B. Get updates from the original developer**
+
+For example, if the original developer updates their `dev` branch:
+
+```bash
+git fetch upstream
+```
+
+Review new commits:
+
+```bash
+git log upstream/dev --oneline -10
+```
+
+If you want to integrate those updates into your own `dev` branch:
+
+```bash
+git switch dev
+git merge upstream/dev
+```
+
+Then push the integrated changes to your GitHub:
+
+```bash
+git push
+```
+
+Review merge conflicts if any occur before completing the merge.
+
+## **5. Git commands you should remember**
+
+| Command                  | Purpose                                   |
+| ------------------------ | ----------------------------------------- |
+| `git push`               | Push your code to your GitHub             |
+| `git pull`               | Pull changes from your own GitHub         |
+| `git fetch upstream`     | Fetch original developer's updates        |
+| `git merge upstream/dev` | Integrate original developer's dev branch |
+| `git remote -v`          | Check remote repositories                 |
+| `git branch -vv`         | Check branch tracking                     |
+
+## **6. My recommended repository structure**
+
+For your second development, I'd keep the following arrangement:
+
+| Item                          | Repository / Branch                |
+| ----------------------------- | ---------------------------------- |
+| Original source               | `feihua/zero-admin`                |
+| Your project                  | `thatkrisyang/shopping_mall_admin` |
+| Your development branch       | `dev`                              |
+| Your production/stable branch | `main`                             |
+
+Eventually, you can merge tested features from `dev` into `main` when your project is stable.
+
+**One additional recommendation:** Update your own README to explain that this project is based on `feihua/zero-admin`, and document your additions (Docker Compose, Kafka, Flink, etc.). This will make your second-development project easier to maintain and showcase in your SWE portfolio.
+
+**For now, execute these commands in order:**
+
+```bash
+git remote rename origin upstream
+
+git remote add origin https://github.com/thatkrisyang/shopping_mall_admin.git
+
+git remote -v
+
+git ls-remote --heads origin
+
+git push -u origin dev
+```
+
+Don't use `git push --force`. You want to preserve the original project's history and your own development history.
